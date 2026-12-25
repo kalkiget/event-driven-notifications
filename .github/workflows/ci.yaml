@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e '.[dev]'
+      - run: ruff check --config pyproject.toml . ../local
+      - run: ruff format --check --config pyproject.toml . ../local
+      - run: pytest
+      - run: docker build .
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cp k8s/overlays/aws/config.env.example k8s/overlays/aws/config.env
+      - run: kubectl kustomize k8s/overlays/aws > rendered.yaml
+      - run: |
+          ! grep -n placeholder rendered.yaml
+      - run: shellcheck -x -P scripts scripts/*.sh

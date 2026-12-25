@@ -1,0 +1,6 @@
+region                      = "us-east-1"
+cluster_public_access_cidrs = ["203.0.113.10/32"]
+alarm_email                 = ""
+delivery_mode               = "log"
+ses_sender                  = ""
+manage_api_gateway_account  = true

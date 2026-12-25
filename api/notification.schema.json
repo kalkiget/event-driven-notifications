@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "NotificationRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["channel", "recipient", "message"],
+  "properties": {
+    "channel": {
+      "type": "string",
+      "enum": ["email", "sms"]
+    },
+    "recipient": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 254
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  }
+}
